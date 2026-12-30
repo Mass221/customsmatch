@@ -71,6 +71,13 @@ def _cmd_demo(args: argparse.Namespace) -> int:
     return _cmd_check(args)
 
 
+def _cmd_ui(args: argparse.Namespace) -> int:
+    from .ui import run_ui
+
+    run_ui(host=args.host, port=args.port, open_browser=not args.no_browser)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="customsmatch",
@@ -90,6 +97,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_check.add_argument("--no-color", action="store_true", help="Disable ANSI colors in terminal output")
     p_check.add_argument("--fail-on-critical", action="store_true", help="Exit with code 2 when verdict is DO_NOT_FILE")
     p_check.set_defaults(func=_cmd_check)
+
+    p_ui = sub.add_parser("ui", help="Start the local web UI (127.0.0.1) for drag-and-drop checking.")
+    p_ui.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    p_ui.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
+    p_ui.add_argument("--no-browser", action="store_true", help="Do not auto-open the browser")
+    p_ui.set_defaults(func=_cmd_ui)
 
     p_samples = sub.add_parser("init-samples", help="Generate sample Commercial Invoice & Packing List PDFs.")
     p_samples.add_argument("--output-dir", "-o", default="samples", help="Directory for sample PDFs")

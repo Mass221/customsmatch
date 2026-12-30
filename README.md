@@ -22,7 +22,13 @@ Run the built-in demo (creates two sample PDFs with intentional mistakes and che
 customsmatch demo
 ```
 
-Or check your own files (`.pdf`, `.csv`, `.tsv`, `.xlsx`):
+Or launch the local web UI (drag & drop, no extra dependencies, binds to `127.0.0.1:8765`):
+
+```bash
+customsmatch ui
+```
+
+Or check your own files from the CLI (`.pdf`, `.csv`, `.tsv`, `.xlsx`):
 
 ```bash
 customsmatch check \
