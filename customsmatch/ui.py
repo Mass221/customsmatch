@@ -627,9 +627,10 @@ INDEX_HTML = """<!DOCTYPE html>
       sampleBtn.disabled = true;
       try {
         const res = await fetch(url, options);
-        const data = await res.json();
+        const contentType = res.headers.get("content-type") || "";
+        const data = contentType.includes("application/json") ? await res.json() : null;
         if (!res.ok) {
-          throw new Error(data.error || "Request failed");
+          throw new Error((data && data.error) || `Request failed (${res.status})`);
         }
         renderReport(data);
         statusMsg.textContent = "Done.";
@@ -769,6 +770,11 @@ class CustomsMatchHandler(BaseHTTPRequestHandler):
                 "text/html; charset=utf-8",
                 INDEX_HTML.encode("utf-8"),
             )
+            return
+
+        if parsed.path == "/favicon.ico":
+            self.send_response(HTTPStatus.NO_CONTENT)
+            self.end_headers()
             return
 
         if parsed.path.startswith("/api/download/"):
