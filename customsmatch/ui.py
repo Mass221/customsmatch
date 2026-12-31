@@ -286,21 +286,24 @@ INDEX_HTML = """<!DOCTYPE html>
     }
     .dz-content { min-width: 0; flex: 1; }
     .dz-eyebrow {
+      display: block;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--ink-muted);
-      margin-bottom: 2px;
-    }
-    .dz-title {
-      font-size: 14.5px;
-      font-weight: 650;
-      color: var(--ink);
       margin-bottom: 3px;
     }
+    .dz-title {
+      display: block;
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
     .dz-hint {
-      font-size: 12px;
+      display: block;
+      font-size: 12.5px;
       color: var(--ink-muted);
     }
     .dz-hint span {
