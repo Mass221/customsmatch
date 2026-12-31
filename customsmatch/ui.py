@@ -40,416 +40,1085 @@ INDEX_HTML = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>customsmatch</title>
+  <title>CustomsMatch — Pre-filing Reconciliation</title>
   <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --crit: #b91c1c;
+      --crit-bg: #fef2f2;
+      --crit-border: #fecaca;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --info: #0369a1;
+      --info-bg: #f0f9ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --radius: 10px;
+      --radius-sm: 7px;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 0;
-      background: #f5f5f4;
-      color: #111827;
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 13px;
-      line-height: 1.45;
+      background:
+        radial-gradient(1200px 420px at 50% -120px, rgba(29, 78, 216, 0.07), transparent 70%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
     }
-    .topbar {
-      background: #111827;
-      color: #f9fafb;
-      padding: 10px 20px;
-      border-bottom: 1px solid #000;
+
+    /* Sticky Top Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
-    .topbar-inner {
-      max-width: 1060px;
+    .navbar-inner {
+      max-width: 1160px;
       margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.28);
+      flex: none;
+    }
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-left: 2px;
+    }
+    .nav-right {
+      display: flex;
       align-items: center;
       gap: 12px;
     }
-    .brand {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-    }
-    .topbar-note {
-      font-size: 11.5px;
-      color: #9ca3af;
-    }
-    main {
-      max-width: 1060px;
-      margin: 20px auto 48px;
-      padding: 0 20px;
-    }
-    .panel {
-      background: #ffffff;
-      border: 1px solid #d1d5db;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .panel-title {
+    .local-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #374151;
-      margin: 0 0 12px 0;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
-    .drop-grid {
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 32px 24px 72px;
+    }
+
+    /* Page Intro */
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .page-head h1 {
+      margin: 0 0 6px 0;
+      font-size: 26px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .page-head p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 14px;
+      max-width: 600px;
+    }
+
+    /* Surface Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .card-body { padding: 22px; }
+
+    /* Dropzone Grid */
+    .drop-stage {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr auto 1fr;
       gap: 14px;
+      align-items: stretch;
     }
-    @media (max-width: 700px) {
-      .drop-grid { grid-template-columns: 1fr; }
+    @media (max-width: 760px) {
+      .drop-stage { grid-template-columns: 1fr; }
+      .stage-connector { display: none; }
+    }
+    .stage-connector {
+      display: grid;
+      place-items: center;
+      color: var(--ink-muted);
+    }
+    .connector-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
     }
     .dropzone {
-      border: 1px dashed #9ca3af;
-      background: #fafafa;
-      padding: 16px;
+      position: relative;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+      padding: 24px 20px;
       cursor: pointer;
       display: flex;
-      flex-direction: column;
-      gap: 6px;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+    .dropzone:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
     .dropzone.dragover {
-      border-color: #111827;
-      background: #eef2f6;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+      transform: translateY(-1px);
     }
     .dropzone.has-file {
       border-style: solid;
-      border-color: #374151;
-      background: #f9fafb;
+      border-color: #93c5fd;
+      background: #ffffff;
+      box-shadow: var(--shadow-sm);
     }
-    .dz-label {
-      font-size: 12px;
+    .dz-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+      flex: none;
+      box-shadow: var(--shadow-sm);
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone:hover .dz-icon,
+    .dropzone.dragover .dz-icon {
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+    .dropzone.has-file .dz-icon {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .dz-content { min-width: 0; flex: 1; }
+    .dz-eyebrow {
+      font-size: 11px;
       font-weight: 700;
-      color: #111827;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+    .dz-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--ink);
+      margin-bottom: 3px;
     }
     .dz-hint {
-      font-size: 11.5px;
-      color: #6b7280;
+      font-size: 12px;
+      color: var(--ink-muted);
     }
-    .dz-file {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    .dz-hint span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .dz-meta {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .dropzone.has-file .dz-meta { display: flex; }
+    .dropzone.has-file .dz-hint { display: none; }
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
       font-size: 11.5px;
-      color: #111827;
-      word-break: break-all;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file-size {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .dz-clear {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink-muted);
+      display: none;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .dropzone.has-file .dz-clear { display: grid; }
+    .dz-clear:hover {
+      color: var(--crit);
+      border-color: var(--crit-border);
+      background: var(--crit-bg);
     }
     input[type="file"] { display: none; }
-    details.opts {
-      margin-top: 12px;
-      font-size: 12px;
-      color: #4b5563;
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 22px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
     }
-    details.opts summary {
+    .action-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    details.tol-details {
+      position: relative;
+    }
+    details.tol-details summary {
+      list-style: none;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
       user-select: none;
-      font-weight: 600;
-      color: #374151;
     }
-    .opts-grid {
+    details.tol-details summary::-webkit-details-marker { display: none; }
+    details.tol-details summary:hover {
+      background: #ffffff;
+      border-color: var(--border);
+      color: var(--ink);
+    }
+    .tol-panel {
       display: flex;
       flex-wrap: wrap;
       gap: 16px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #e5e7eb;
-    }
-    .opts-grid label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .opts-grid input[type="number"] {
-      width: 78px;
-      padding: 4px 6px;
-      border: 1px solid #d1d5db;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      background: #fff;
-    }
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid #e5e7eb;
-      flex-wrap: wrap;
-    }
-    button, .btn {
-      font-family: inherit;
+      padding: 14px 22px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
       font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+    .tol-panel[hidden] { display: none; }
+    .tol-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tol-field label { font-weight: 500; }
+    .tol-field input {
+      width: 82px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .tol-field input:focus {
+      outline: 2px solid rgba(29, 78, 216, 0.25);
+      border-color: var(--accent);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 13px;
       font-weight: 600;
-      padding: 7px 14px;
-      border: 1px solid #111827;
-      background: #111827;
-      color: #ffffff;
+      padding: 8px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
       cursor: pointer;
       text-decoration: none;
-      display: inline-block;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+      white-space: nowrap;
     }
-    button:disabled {
-      background: #9ca3af;
-      border-color: #9ca3af;
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(29, 78, 216, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
+    }
+    .btn-primary:disabled {
+      background: #cbd5e1;
+      color: #ffffff;
+      box-shadow: none;
       cursor: not-allowed;
     }
     .btn-secondary {
       background: #ffffff;
-      color: #111827;
-      border: 1px solid #9ca3af;
+      color: var(--ink);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
     }
-    .btn-secondary:hover {
-      background: #f3f4f6;
-      border-color: #374151;
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: #94a3b8;
     }
-    .status-msg {
+    .btn-sm {
+      padding: 6px 11px;
       font-size: 12px;
-      color: #4b5563;
     }
-    .error-box {
-      background: #fef2f2;
-      border: 1px solid #dc2626;
-      color: #991b1b;
-      padding: 10px 12px;
-      margin-bottom: 16px;
-      font-size: 12.5px;
+    .btn-icon { width: 15px; height: 15px; flex: none; }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
       display: none;
     }
-    .warn-box {
-      background: #fffbeb;
-      border: 1px solid #d97706;
-      color: #92400e;
-      padding: 8px 12px;
-      margin-bottom: 14px;
-      font-size: 12px;
+    .is-loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Alerts */
+    .alert {
       display: none;
-    }
-    #results { display: none; }
-    .result-head {
-      display: flex;
-      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 18px;
+      border: 1px solid;
       align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 2px solid #111827;
-      margin-bottom: 12px;
+      gap: 10px;
     }
-    .result-files {
-      font-size: 12px;
-      color: #4b5563;
+    .alert.show { display: flex; }
+    .alert-error {
+      background: var(--crit-bg);
+      border-color: var(--crit-border);
+      color: var(--crit);
     }
-    .verdict {
-      padding: 5px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      border: 1.5px solid #111827;
+    .alert-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
     }
-    .verdict-READY { background: #f0fdf4; color: #166534; border-color: #16a34a; }
-    .verdict-REVIEW_REQUIRED { background: #fffbeb; color: #92400e; border-color: #d97706; }
-    .verdict-DO_NOT_FILE { background: #fef2f2; color: #991b1b; border-color: #dc2626; }
-    .stats-bar {
+
+    /* Results */
+    #results { display: none; }
+    #results.show {
+      display: block;
+      animation: fadeUp 0.22s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .verdict-banner {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 9px 12px;
-      border: 1px solid #d1d5db;
-      background: #f9fafb;
-      margin-bottom: 18px;
-      font-size: 12px;
-    }
-    .stats-items {
-      display: flex;
+      gap: 18px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
-      gap: 16px;
     }
-    .downloads {
+    .verdict-banner.v-DO_NOT_FILE {
+      background: linear-gradient(90deg, #fef2f2 0%, #ffffff 60%);
+      border-left: 4px solid #dc2626;
+    }
+    .verdict-banner.v-REVIEW_REQUIRED {
+      background: linear-gradient(90deg, #fffbeb 0%, #ffffff 60%);
+      border-left: 4px solid #d97706;
+    }
+    .verdict-banner.v-READY {
+      background: linear-gradient(90deg, #ecfdf5 0%, #ffffff 60%);
+      border-left: 4px solid #059669;
+    }
+    .verdict-main {
       display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .verdict-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .v-DO_NOT_FILE .verdict-icon { background: #fee2e2; color: #b91c1c; }
+    .v-REVIEW_REQUIRED .verdict-icon { background: #fef3c7; color: #b45309; }
+    .v-READY .verdict-icon { background: #d1fae5; color: #047857; }
+    .verdict-title {
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .verdict-sub {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+    .exports {
+      display: flex;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .downloads .btn-secondary {
-      padding: 4px 10px;
-      font-size: 11.5px;
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
     }
-    h2 {
+    @media (max-width: 700px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi {
+      padding: 16px 20px;
+      border-right: 1px solid var(--border);
+    }
+    .kpi:last-child { border-right: none; }
+    .kpi-label {
       font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #374151;
-      margin: 18px 0 8px 0;
+      letter-spacing: 0.04em;
     }
-    .table-wrap { overflow-x: auto; }
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      margin-top: 3px;
+      line-height: 1.1;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    /* Accessible Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 22px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tablist {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      flex: none;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn[aria-selected="true"] {
+      color: var(--accent);
+    }
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 2.5px solid var(--accent);
+    }
+    .tab-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--ink-secondary);
+    }
+    .tab-btn[aria-selected="true"] .tab-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Filter Toolbar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--ink); }
+    .chip.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .search-input {
+      padding: 5px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      width: 220px;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .search-input:focus {
+      outline: 2px solid rgba(29, 78, 216, 0.2);
+      border-color: var(--accent);
+    }
+
+    /* Tables */
+    .panel-inner { padding: 0; }
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 72vh);
+      container-type: inline-size;
+    }
     table {
       width: 100%;
-      border-collapse: collapse;
-      border: 1px solid #d1d5db;
-      font-size: 12.5px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12.75px;
     }
-    th {
-      text-align: left;
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f8fafc;
+      color: var(--ink-muted);
       font-size: 11px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
-      background: #f3f4f6;
-      color: #374151;
-      border-bottom: 1px solid #d1d5db;
-      padding: 7px 8px;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
-    td {
-      border-bottom: 1px solid #e5e7eb;
-      padding: 7px 8px;
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
       vertical-align: top;
+      color: var(--ink);
     }
-    tr:last-child td { border-bottom: none; }
-    .tag {
-      display: inline-block;
-      padding: 1px 6px;
-      font-size: 10px;
+    tbody tr:hover td { background: #f8fafc; }
+    tbody tr:last-child td { border-bottom: none; }
+    tr.row-diff td { background: #fffbeb; }
+    tr.row-diff:hover td { background: #fef3c7; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.03em;
       white-space: nowrap;
     }
-    .tag-CRITICAL, .tag-MISSING_IN_PACKING_LIST, .tag-MISSING_IN_INVOICE {
-      background: #fee2e2; color: #991b1b;
+    .b-CRITICAL, .b-MISSING_IN_PACKING_LIST, .b-MISSING_IN_INVOICE {
+      background: var(--crit-bg); color: var(--crit); border: 1px solid var(--crit-border);
     }
-    .tag-WARNING, .tag-MISMATCH {
-      background: #fef3c7; color: #92400e;
+    .b-WARNING, .b-MISMATCH {
+      background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border);
     }
-    .tag-INFO { background: #e0f2fe; color: #075985; }
-    .tag-MATCH { background: #dcfce7; color: #166534; }
+    .b-INFO { background: var(--info-bg); color: var(--info); border: 1px solid #bae6fd; }
+    .b-MATCH { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+
     .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
+      font-family: var(--mono);
+      font-size: 12px;
     }
     .num {
       text-align: right;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .muted { color: #6b7280; font-size: 11.5px; }
-    .note { color: #6b7280; font-size: 11.5px; margin-top: 2px; }
-    .val { font-weight: 600; white-space: nowrap; }
-    .empty { text-align: center; padding: 16px; color: #166534; font-weight: 600; }
-    .footer-note {
+    .diff-cell {
+      font-weight: 650;
+      color: var(--crit);
+      white-space: nowrap;
+    }
+    .muted { color: var(--ink-muted); font-size: 12px; }
+    .rec { color: var(--ink-muted); font-size: 12px; margin-top: 3px; }
+    .page-tag {
+      display: inline-block;
+      font-family: var(--mono);
       font-size: 11px;
-      color: #6b7280;
-      margin-top: 14px;
+      color: var(--ink-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--ok);
+      font-weight: 600;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+    .empty-guide {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+    @media (max-width: 720px) {
+      .empty-guide { grid-template-columns: 1fr; }
+    }
+    .guide-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .guide-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .guide-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .guide-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 0;
     }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">customsmatch</div>
-      <div class="topbar-note">Runs locally (127.0.0.1). Files are not uploaded anywhere.</div>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 12l2 2 4-4"/>
+            <path d="M4 6a2 2 0 0 1 2-2h7l5 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>
+          </svg>
+        </span>
+        <span>CustomsMatch</span>
+        <span class="brand-tag">v0.1</span>
+      </div>
+      <div class="nav-right">
+        <span class="local-pill" title="All processing happens locally on your machine">
+          <span class="dot-live" aria-hidden="true"></span>
+          Local only · 127.0.0.1
+        </span>
+      </div>
     </div>
-  </div>
+  </header>
 
   <main>
-    <div class="panel">
-      <h1 class="panel-title">Compare Invoice vs Packing List</h1>
+    <div class="page-head">
+      <div>
+        <h1>Pre-filing reconciliation</h1>
+        <p>Compare a Commercial Invoice against a Packing List locally to catch quantity, weight, HS code, and line-item mismatches before customs submission.</p>
+      </div>
+    </div>
+
+    <div class="card">
       <form id="check-form">
-        <div class="drop-grid">
-          <label class="dropzone" id="dz-inv" for="file-inv">
-            <span class="dz-label">Commercial Invoice</span>
-            <span class="dz-hint">Drop file here or click to browse (.pdf, .csv, .tsv, .xlsx)</span>
-            <span class="dz-file" id="name-inv">No file selected</span>
-            <input type="file" id="file-inv" name="invoice" accept=".pdf,.csv,.tsv,.xlsx,.xlsm" />
-          </label>
-          <label class="dropzone" id="dz-pl" for="file-pl">
-            <span class="dz-label">Packing List</span>
-            <span class="dz-hint">Drop file here or click to browse (.pdf, .csv, .tsv, .xlsx)</span>
-            <span class="dz-file" id="name-pl">No file selected</span>
-            <input type="file" id="file-pl" name="packing_list" accept=".pdf,.csv,.tsv,.xlsx,.xlsm" />
-          </label>
+        <div class="card-body">
+          <div class="drop-stage">
+            <label class="dropzone" id="dz-inv" for="file-inv">
+              <span class="dz-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="8" y1="13" x2="16" y2="13"/>
+                  <line x1="8" y1="17" x2="13" y2="17"/>
+                </svg>
+              </span>
+              <span class="dz-content">
+                <span class="dz-eyebrow">Document 1</span>
+                <span class="dz-title">Commercial Invoice</span>
+                <span class="dz-hint">Drop file here or <span>browse</span> · PDF, CSV, TSV, XLSX</span>
+                <span class="dz-meta">
+                  <span class="file-chip" id="name-inv"></span>
+                  <span class="file-size" id="size-inv"></span>
+                </span>
+              </span>
+              <button type="button" class="dz-clear" id="clear-inv" title="Remove file" aria-label="Remove invoice">&times;</button>
+              <input type="file" id="file-inv" name="invoice" accept=".pdf,.csv,.tsv,.xlsx,.xlsm" />
+            </label>
+
+            <div class="stage-connector" aria-hidden="true">
+              <div class="connector-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 16V4m0 0L3 8m4-4l4 4"/>
+                  <path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
+                </svg>
+              </div>
+            </div>
+
+            <label class="dropzone" id="dz-pl" for="file-pl">
+              <span class="dz-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                  <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+              </span>
+              <span class="dz-content">
+                <span class="dz-eyebrow">Document 2</span>
+                <span class="dz-title">Packing List</span>
+                <span class="dz-hint">Drop file here or <span>browse</span> · PDF, CSV, TSV, XLSX</span>
+                <span class="dz-meta">
+                  <span class="file-chip" id="name-pl"></span>
+                  <span class="file-size" id="size-pl"></span>
+                </span>
+              </span>
+              <button type="button" class="dz-clear" id="clear-pl" title="Remove file" aria-label="Remove packing list">&times;</button>
+              <input type="file" id="file-pl" name="packing_list" accept=".pdf,.csv,.tsv,.xlsx,.xlsm" />
+            </label>
+          </div>
         </div>
 
-        <details class="opts">
-          <summary>Tolerances</summary>
-          <div class="opts-grid">
-            <label>Weight (kg): <input type="number" step="0.01" min="0" name="weight_tolerance" value="0.25" /></label>
-            <label>Quantity: <input type="number" step="0.001" min="0" name="qty_tolerance" value="0.001" /></label>
-            <label>Amount: <input type="number" step="0.01" min="0" name="amount_tolerance" value="0.05" /></label>
+        <div class="action-bar">
+          <div class="action-left">
+            <button type="submit" class="btn btn-primary" id="btn-submit" disabled>
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="btn-submit-text">Run reconciliation</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-sample">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              Try sample shipment
+            </button>
           </div>
-        </details>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-tol" aria-expanded="false" aria-controls="tol-panel">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/>
+              <line x1="17" y1="16" x2="23" y2="16"/>
+            </svg>
+            Tolerances
+          </button>
+        </div>
 
-        <div class="actions">
-          <button type="submit" id="btn-submit" disabled>Compare documents</button>
-          <button type="button" class="btn-secondary" id="btn-sample">Run sample pair</button>
-          <span class="status-msg" id="status-msg"></span>
+        <div class="tol-panel" id="tol-panel" hidden>
+          <div class="tol-field">
+            <label for="tol-weight">Weight (kg)</label>
+            <input id="tol-weight" type="number" step="0.01" min="0" name="weight_tolerance" value="0.25" />
+          </div>
+          <div class="tol-field">
+            <label for="tol-qty">Quantity</label>
+            <input id="tol-qty" type="number" step="0.001" min="0" name="qty_tolerance" value="0.001" />
+          </div>
+          <div class="tol-field">
+            <label for="tol-amt">Amount</label>
+            <input id="tol-amt" type="number" step="0.01" min="0" name="amount_tolerance" value="0.05" />
+          </div>
         </div>
       </form>
     </div>
 
-    <div class="error-box" id="error-box"></div>
-    <div class="warn-box" id="warn-box"></div>
+    <div class="alert alert-error" id="error-box" role="alert"></div>
+    <div class="alert alert-warn" id="warn-box" role="status"></div>
 
-    <div class="panel" id="results">
-      <div class="result-head">
-        <div>
-          <div style="font-weight:700;font-size:15px;">Reconciliation Result</div>
-          <div class="result-files" id="res-files"></div>
-        </div>
-        <div class="verdict" id="res-verdict"></div>
+    <!-- Onboarding feature strip (shown before results) -->
+    <div class="empty-guide" id="empty-guide">
+      <div class="guide-item">
+        <div class="guide-num">01 · HEADER &amp; MATH</div>
+        <div class="guide-title">Totals &amp; customs metadata</div>
+        <p class="guide-desc">Checks invoice ref, PO, origin, Incoterm, carton counts, net/gross weights, and line arithmetic.</p>
       </div>
-
-      <div class="stats-bar">
-        <div class="stats-items" id="res-stats"></div>
-        <div class="downloads">
-          <a class="btn btn-secondary" id="dl-xlsx" href="#">Download .xlsx</a>
-          <a class="btn btn-secondary" id="dl-html" href="#">Download .html</a>
-          <a class="btn btn-secondary" id="dl-json" href="#">Download .json</a>
-        </div>
+      <div class="guide-item">
+        <div class="guide-num">02 · LINE MATCHING</div>
+        <div class="guide-title">4-pass SKU &amp; HS alignment</div>
+        <p class="guide-desc">Flags missing or undeclared items, quantity gaps, UOM conflicts, and HS code mismatches with source pages.</p>
       </div>
-
-      <h2 id="findings-heading">Findings</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Severity</th><th>Code</th><th>SKU</th><th>Message</th>
-              <th>Invoice</th><th>Packing List</th><th>Page</th>
-            </tr>
-          </thead>
-          <tbody id="findings-body"></tbody>
-        </table>
+      <div class="guide-item">
+        <div class="guide-num">03 · AUDIT EXPORTS</div>
+        <div class="guide-title">Ready for your brokerage team</div>
+        <p class="guide-desc">Download a formatted Excel workbook, printable HTML audit sheet, or structured JSON payload.</p>
       </div>
-
-      <h2>Line Comparison</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Status</th><th>SKU</th><th>Description</th>
-              <th class="num">INV Qty</th><th class="num">PL Qty</th>
-              <th>INV HS</th><th>PL HS</th>
-              <th class="num">Net (kg)</th><th class="num">Gross (kg)</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody id="lines-body"></tbody>
-        </table>
-      </div>
-
-      <h2>Header Fields</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Field</th><th>Commercial Invoice</th><th>Packing List</th></tr>
-          </thead>
-          <tbody id="header-body"></tbody>
-        </table>
-      </div>
-
-      <div class="footer-note">Verify flagged discrepancies against original source documents before filing.</div>
     </div>
+
+    <!-- Results Card -->
+    <section class="card" id="results" aria-live="polite">
+      <div class="verdict-banner" id="verdict-banner">
+        <div class="verdict-main">
+          <div class="verdict-icon" id="verdict-icon" aria-hidden="true"></div>
+          <div>
+            <div class="verdict-title" id="verdict-title"></div>
+            <div class="verdict-sub" id="verdict-sub"></div>
+          </div>
+        </div>
+        <div class="exports">
+          <a class="btn btn-secondary btn-sm" id="dl-xlsx" href="#">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Excel (.xlsx)
+          </a>
+          <a class="btn btn-secondary btn-sm" id="dl-html" href="#">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            HTML
+          </a>
+          <a class="btn btn-secondary btn-sm" id="dl-json" href="#">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            JSON
+          </a>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="tabs-bar">
+        <div class="tablist" role="tablist" aria-label="Reconciliation views">
+          <button type="button" role="tab" class="tab-btn" id="tab-findings" aria-selected="true" data-panel="panel-findings">
+            Findings <span class="tab-count" id="count-findings">0</span>
+          </button>
+          <button type="button" role="tab" class="tab-btn" id="tab-lines" aria-selected="false" data-panel="panel-lines">
+            Line comparison <span class="tab-count" id="count-lines">0</span>
+          </button>
+          <button type="button" role="tab" class="tab-btn" id="tab-headers" aria-selected="false" data-panel="panel-headers">
+            Header audit <span class="tab-count" id="count-headers">12</span>
+          </button>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-findings" aria-labelledby="tab-findings">
+        <div class="panel-inner">
+          <div class="filter-bar">
+            <div class="chips" role="group" aria-label="Filter by severity">
+              <button type="button" class="chip active" data-sev="ALL">All</button>
+              <button type="button" class="chip" data-sev="CRITICAL">Critical</button>
+              <button type="button" class="chip" data-sev="WARNING">Warning</button>
+            </div>
+            <input type="search" class="search-input" id="search-findings" placeholder="Search SKU, code, or message..." />
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Discrepancy findings table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Check code</th>
+                  <th>SKU</th>
+                  <th>Details &amp; recommendation</th>
+                  <th>Invoice</th>
+                  <th>Packing list</th>
+                  <th>Page</th>
+                </tr>
+              </thead>
+              <tbody id="findings-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-lines" aria-labelledby="tab-lines" hidden>
+        <div class="panel-inner">
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Line by line comparison table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>SKU</th>
+                  <th>Description</th>
+                  <th class="num">INV Qty</th>
+                  <th class="num">PL Qty</th>
+                  <th>INV HS</th>
+                  <th>PL HS</th>
+                  <th class="num">Net (kg)</th>
+                  <th class="num">Gross (kg)</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="lines-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-headers" aria-labelledby="tab-headers" hidden>
+        <div class="panel-inner">
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Header fields comparison table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Commercial Invoice</th>
+                  <th>Packing List</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="header-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">All checks run locally in your Python process. Verify flagged discrepancies against source PDFs before customs filing.</div>
   </main>
 
   <script>
@@ -457,28 +1126,50 @@ INDEX_HTML = """<!DOCTYPE html>
     const invInput = document.getElementById("file-inv");
     const plInput = document.getElementById("file-pl");
     const submitBtn = document.getElementById("btn-submit");
+    const submitText = document.getElementById("btn-submit-text");
     const sampleBtn = document.getElementById("btn-sample");
-    const statusMsg = document.getElementById("status-msg");
+    const tolBtn = document.getElementById("btn-tol");
+    const tolPanel = document.getElementById("tol-panel");
     const errorBox = document.getElementById("error-box");
     const warnBox = document.getElementById("warn-box");
+    const emptyGuide = document.getElementById("empty-guide");
     const resultsEl = document.getElementById("results");
 
-    function updateFileLabel(input, dzId, nameId) {
+    let currentFindings = [];
+    let activeSeverity = "ALL";
+
+    function fmtBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function updateFileUI(input, dzId, nameId, sizeId) {
       const dz = document.getElementById(dzId);
       const nameEl = document.getElementById(nameId);
+      const sizeEl = document.getElementById(sizeId);
       if (input.files && input.files.length > 0) {
         nameEl.textContent = input.files[0].name;
+        sizeEl.textContent = fmtBytes(input.files[0].size);
         dz.classList.add("has-file");
       } else {
-        nameEl.textContent = "No file selected";
+        nameEl.textContent = "";
+        sizeEl.textContent = "";
         dz.classList.remove("has-file");
       }
       submitBtn.disabled = !(invInput.files.length > 0 && plInput.files.length > 0);
     }
 
-    function bindDropzone(dzId, input, nameId) {
+    function bindDropzone(dzId, input, nameId, sizeId, clearId) {
       const dz = document.getElementById(dzId);
-      input.addEventListener("change", () => updateFileLabel(input, dzId, nameId));
+      const clearBtn = document.getElementById(clearId);
+      input.addEventListener("change", () => updateFileUI(input, dzId, nameId, sizeId));
+      clearBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        input.value = "";
+        updateFileUI(input, dzId, nameId, sizeId);
+      });
       dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
       dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
       dz.addEventListener("drop", (e) => {
@@ -488,13 +1179,41 @@ INDEX_HTML = """<!DOCTYPE html>
           const dt = new DataTransfer();
           dt.items.add(e.dataTransfer.files[0]);
           input.files = dt.files;
-          updateFileLabel(input, dzId, nameId);
+          updateFileUI(input, dzId, nameId, sizeId);
         }
       });
     }
 
-    bindDropzone("dz-inv", invInput, "name-inv");
-    bindDropzone("dz-pl", plInput, "name-pl");
+    bindDropzone("dz-inv", invInput, "name-inv", "size-inv", "clear-inv");
+    bindDropzone("dz-pl", plInput, "name-pl", "size-pl", "clear-pl");
+
+    tolBtn.addEventListener("click", () => {
+      const expanded = tolBtn.getAttribute("aria-expanded") === "true";
+      tolBtn.setAttribute("aria-expanded", String(!expanded));
+      tolPanel.hidden = expanded;
+    });
+
+    // Accessible Tabs
+    const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+    function selectTab(btn) {
+      for (const t of tabBtns) {
+        const isSel = t === btn;
+        t.setAttribute("aria-selected", String(isSel));
+        document.getElementById(t.dataset.panel).hidden = !isSel;
+      }
+    }
+    tabBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => selectTab(btn));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          const next = tabBtns[(idx + 1) % tabBtns.length];
+          selectTab(next); next.focus();
+        } else if (e.key === "ArrowLeft") {
+          const prev = tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length];
+          selectTab(prev); prev.focus();
+        }
+      });
+    });
 
     function esc(v) {
       return String(v == null ? "" : v)
@@ -505,90 +1224,146 @@ INDEX_HTML = """<!DOCTYPE html>
     }
 
     function fmtNum(v) {
-      if (v === null || v === undefined || v === "") return "-";
+      if (v === null || v === undefined || v === "") return "—";
       const n = Number(v);
       if (Number.isNaN(n)) return esc(v);
       return Math.abs(n - Math.round(n)) < 1e-6 ? String(Math.round(n)) : n.toFixed(2);
     }
 
-    function verdictText(v) {
-      if (v === "READY") return "READY TO FILE";
-      if (v === "REVIEW_REQUIRED") return "REVIEW REQUIRED";
-      return "DO NOT FILE (HOLD)";
+    function verdictMeta(v) {
+      if (v === "READY") {
+        return {
+          title: "Ready to file",
+          icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+        };
+      }
+      if (v === "REVIEW_REQUIRED") {
+        return {
+          title: "Review required",
+          icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+        };
+      }
+      return {
+        title: "Do not file · Hold shipment",
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+      };
     }
+
+    function renderFindingsTable() {
+      const q = document.getElementById("search-findings").value.trim().toLowerCase();
+      const filtered = currentFindings.filter((f) => {
+        if (activeSeverity !== "ALL" && f.severity !== activeSeverity) return false;
+        if (!q) return true;
+        return `${f.code} ${f.sku} ${f.message} ${f.invoice_value} ${f.packing_list_value}`.toLowerCase().includes(q);
+      });
+
+      const fb = document.getElementById("findings-body");
+      if (currentFindings.length === 0) {
+        fb.innerHTML = '<tr><td colspan="7" class="empty-state">All checks passed. No discrepancies detected between documents.</td></tr>';
+        return;
+      }
+      if (filtered.length === 0) {
+        fb.innerHTML = '<tr><td colspan="7" class="empty-state" style="color:var(--ink-muted)">No findings match the current filter.</td></tr>';
+        return;
+      }
+      fb.innerHTML = filtered.map((f) => {
+        const pages = [];
+        if (f.invoice_page) pages.push(`INV p.${f.invoice_page}`);
+        if (f.packing_list_page) pages.push(`PL p.${f.packing_list_page}`);
+        const pageHtml = pages.length ? pages.map((p) => `<span class="page-tag">${esc(p)}</span>`).join(" ") : '<span class="muted">Header</span>';
+        return `
+          <tr>
+            <td><span class="badge b-${esc(f.severity)}">${esc(f.severity)}</span></td>
+            <td class="mono">${esc(f.code)}</td>
+            <td class="mono">${esc(f.sku || "—")}</td>
+            <td>${esc(f.message)}${f.recommendation ? `<div class="rec">${esc(f.recommendation)}</div>` : ""}</td>
+            <td class="diff-cell" style="color:var(--ink)">${esc(f.invoice_value || "—")}</td>
+            <td class="diff-cell">${esc(f.packing_list_value || "—")}</td>
+            <td>${pageHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeSeverity = chip.dataset.sev;
+        renderFindingsTable();
+      });
+    });
+    document.getElementById("search-findings").addEventListener("input", renderFindingsTable);
 
     function renderReport(data) {
       const r = data.report;
       const s = r.summary;
 
-      warnBox.style.display = "none";
+      warnBox.classList.remove("show");
       if (data.warnings && data.warnings.length > 0) {
         warnBox.innerHTML = data.warnings.map((w) => `<div>${esc(w)}</div>`).join("");
-        warnBox.style.display = "block";
+        warnBox.classList.add("show");
       }
 
       const invName = r.invoice_file.split(/[\\/]/).pop();
       const plName = r.packing_list_file.split(/[\\/]/).pop();
-      document.getElementById("res-files").textContent =
-        `Invoice: ${invName}  |  Packing List: ${plName}  |  ${r.generated_at}`;
+      const vm = verdictMeta(r.verdict);
 
-      const verdictEl = document.getElementById("res-verdict");
-      verdictEl.textContent = verdictText(r.verdict);
-      verdictEl.className = "verdict verdict-" + r.verdict;
-
-      document.getElementById("res-stats").innerHTML = `
-        <span>Critical: <strong style="color:#991b1b">${s.critical_count}</strong></span>
-        <span>Warnings: <strong style="color:#92400e">${s.warning_count}</strong></span>
-        <span>Clean lines: <strong style="color:#166534">${s.matched_clean}</strong></span>
-        <span>Mismatched: <strong style="color:#92400e">${s.matched_with_issues}</strong></span>
-        <span>Missing PL: <strong>${s.missing_in_packing_list}</strong></span>
-        <span>Missing INV: <strong>${s.missing_in_invoice}</strong></span>
-      `;
+      const banner = document.getElementById("verdict-banner");
+      banner.className = "verdict-banner v-" + r.verdict;
+      document.getElementById("verdict-icon").innerHTML = vm.icon;
+      document.getElementById("verdict-title").textContent = vm.title;
+      document.getElementById("verdict-sub").textContent = `${invName}  vs  ${plName}  ·  ${r.generated_at}`;
 
       document.getElementById("dl-xlsx").href = `/api/download/${data.token}/xlsx`;
       document.getElementById("dl-html").href = `/api/download/${data.token}/html`;
       document.getElementById("dl-json").href = `/api/download/${data.token}/json`;
 
-      document.getElementById("findings-heading").textContent = `Findings (${r.findings.length})`;
-      const fb = document.getElementById("findings-body");
-      if (r.findings.length === 0) {
-        fb.innerHTML = '<tr><td colspan="7" class="empty">No discrepancies found.</td></tr>';
-      } else {
-        fb.innerHTML = r.findings.map((f) => {
-          const pages = [];
-          if (f.invoice_page) pages.push(`INV p.${f.invoice_page}`);
-          if (f.packing_list_page) pages.push(`PL p.${f.packing_list_page}`);
-          const pageTxt = pages.length ? pages.join(", ") : "Header";
-          return `
-            <tr>
-              <td><span class="tag tag-${esc(f.severity)}">${esc(f.severity)}</span></td>
-              <td class="mono">${esc(f.code)}</td>
-              <td class="mono">${esc(f.sku || "-")}</td>
-              <td>${esc(f.message)}${f.recommendation ? `<div class="note">${esc(f.recommendation)}</div>` : ""}</td>
-              <td class="val">${esc(f.invoice_value || "-")}</td>
-              <td class="val">${esc(f.packing_list_value || "-")}</td>
-              <td class="muted">${esc(pageTxt)}</td>
-            </tr>
-          `;
-        }).join("");
-      }
+      document.getElementById("kpi-grid").innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label">Critical errors</div>
+          <div class="kpi-val" style="color:${s.critical_count > 0 ? "var(--crit)" : "var(--ink)"}">${s.critical_count}</div>
+          <div class="kpi-sub">Must fix before filing</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Warnings</div>
+          <div class="kpi-val" style="color:${s.warning_count > 0 ? "var(--warn)" : "var(--ink)"}">${s.warning_count}</div>
+          <div class="kpi-sub">Review recommended</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Clean lines</div>
+          <div class="kpi-val" style="color:${s.matched_clean > 0 ? "var(--ok)" : "var(--ink)"}">${s.matched_clean}</div>
+          <div class="kpi-sub">of ${s.invoice_lines} invoice lines</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Missing items</div>
+          <div class="kpi-val" style="color:${(s.missing_in_packing_list + s.missing_in_invoice) > 0 ? "var(--crit)" : "var(--ink)"}">${s.missing_in_packing_list + s.missing_in_invoice}</div>
+          <div class="kpi-sub">${s.missing_in_packing_list} in PL · ${s.missing_in_invoice} in INV</div>
+        </div>
+      `;
+
+      currentFindings = r.findings;
+      document.getElementById("count-findings").textContent = r.findings.length;
+      document.getElementById("count-lines").textContent = r.matches.length;
+      renderFindingsTable();
 
       const lb = document.getElementById("lines-body");
       lb.innerHTML = r.matches.map((m) => {
         const ii = m.invoice_item;
         const pj = m.packing_item;
-        const sku = (ii && ii.sku) || (pj && pj.sku) || "-";
-        const desc = (ii && ii.description) || (pj && pj.description) || "-";
-        const notes = m.issues && m.issues.length ? m.issues.join("; ") : "OK";
+        const sku = (ii && ii.sku) || (pj && pj.sku) || "—";
+        const desc = (ii && ii.description) || (pj && pj.description) || "—";
+        const notes = m.issues && m.issues.length ? m.issues.join("; ") : "Aligned";
+        const rowCls = m.status === "MATCH" ? "" : "row-diff";
         return `
-          <tr>
-            <td><span class="tag tag-${esc(m.status)}">${esc(m.status.replace(/_/g, " "))}</span></td>
+          <tr class="${rowCls}">
+            <td><span class="badge b-${esc(m.status)}">${esc(m.status.replace(/_/g, " "))}</span></td>
             <td class="mono">${esc(sku)}</td>
             <td>${esc(desc)}</td>
             <td class="num">${fmtNum(ii ? ii.quantity : null)}</td>
             <td class="num">${fmtNum(pj ? pj.quantity : null)}</td>
-            <td class="mono">${esc((ii && ii.hs_code) || "-")}</td>
-            <td class="mono">${esc((pj && pj.hs_code) || "-")}</td>
+            <td class="mono">${esc((ii && ii.hs_code) || "—")}</td>
+            <td class="mono">${esc((pj && pj.hs_code) || "—")}</td>
             <td class="num">${fmtNum(pj ? pj.net_weight_kg : null)}</td>
             <td class="num">${fmtNum(pj ? pj.gross_weight_kg : null)}</td>
             <td class="muted">${esc(notes)}</td>
@@ -607,24 +1382,31 @@ INDEX_HTML = """<!DOCTYPE html>
         ["Incoterm", ih.incoterm, ph.incoterm],
         ["Currency", ih.currency, ph.currency],
         ["Country of Origin", ih.country_of_origin, ph.country_of_origin],
-        ["Total Cartons", fmtNum(ih.total_cartons), fmtNum(ph.total_cartons)],
-        ["Total Net Weight (kg)", fmtNum(ih.total_net_weight_kg), fmtNum(ph.total_net_weight_kg)],
-        ["Total Gross Weight (kg)", fmtNum(ih.total_gross_weight_kg), fmtNum(ph.total_gross_weight_kg)],
-        ["Total Value", fmtNum(ih.total_value), fmtNum(ph.total_value)],
+        ["Total Cartons", ih.total_cartons != null ? fmtNum(ih.total_cartons) : "", ph.total_cartons != null ? fmtNum(ph.total_cartons) : ""],
+        ["Total Net Weight (kg)", ih.total_net_weight_kg != null ? fmtNum(ih.total_net_weight_kg) : "", ph.total_net_weight_kg != null ? fmtNum(ph.total_net_weight_kg) : ""],
+        ["Total Gross Weight (kg)", ih.total_gross_weight_kg != null ? fmtNum(ih.total_gross_weight_kg) : "", ph.total_gross_weight_kg != null ? fmtNum(ph.total_gross_weight_kg) : ""],
+        ["Total Value", ih.total_value != null ? fmtNum(ih.total_value) : "", ph.total_value != null ? fmtNum(ph.total_value) : ""],
       ];
-      document.getElementById("header-body").innerHTML = hPairs
-        .map(([k, iv, pv]) => `<tr><td>${esc(k)}</td><td>${esc(iv || "-")}</td><td>${esc(pv || "-")}</td></tr>`)
-        .join("");
+      document.getElementById("header-body").innerHTML = hPairs.map(([k, iv, pv]) => {
+        const mismatch = iv && pv && String(iv).trim().toLowerCase() !== String(pv).trim().toLowerCase();
+        const badge = mismatch
+          ? '<span class="badge b-CRITICAL">DIFF</span>'
+          : (iv || pv ? '<span class="badge b-MATCH">OK</span>' : '<span class="muted">—</span>');
+        return `<tr class="${mismatch ? "row-diff" : ""}"><td><strong>${esc(k)}</strong></td><td>${esc(iv || "—")}</td><td>${esc(pv || "—")}</td><td>${badge}</td></tr>`;
+      }).join("");
 
-      resultsEl.style.display = "block";
+      emptyGuide.style.display = "none";
+      resultsEl.classList.add("show");
+      resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     async function runRequest(url, options) {
-      errorBox.style.display = "none";
-      warnBox.style.display = "none";
-      statusMsg.textContent = "Checking...";
+      errorBox.classList.remove("show");
+      warnBox.classList.remove("show");
+      submitBtn.classList.add("is-loading");
       submitBtn.disabled = true;
       sampleBtn.disabled = true;
+      submitText.textContent = "Checking...";
       try {
         const res = await fetch(url, options);
         const contentType = res.headers.get("content-type") || "";
@@ -633,12 +1415,12 @@ INDEX_HTML = """<!DOCTYPE html>
           throw new Error((data && data.error) || `Request failed (${res.status})`);
         }
         renderReport(data);
-        statusMsg.textContent = "Done.";
       } catch (err) {
         errorBox.textContent = err.message;
-        errorBox.style.display = "block";
-        statusMsg.textContent = "";
+        errorBox.classList.add("show");
       } finally {
+        submitBtn.classList.remove("is-loading");
+        submitText.textContent = "Run reconciliation";
         submitBtn.disabled = !(invInput.files.length > 0 && plInput.files.length > 0);
         sampleBtn.disabled = false;
       }
@@ -740,7 +1522,6 @@ def _run_sample_pair() -> dict[str, Any]:
 
 class CustomsMatchHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
-        # Keep terminal quiet unless needed
         return
 
     def _send_json(self, status: int, payload: dict[str, Any]) -> None:
@@ -864,7 +1645,6 @@ class CustomsMatchHandler(BaseHTTPRequestHandler):
 
                     inv_doc = parse_document(inv_path, doc_type="commercial_invoice")
                     pl_doc = parse_document(pl_path, doc_type="packing_list")
-                    # Preserve original uploaded filenames in report
                     inv_doc.file_path = inv_name
                     pl_doc.file_path = pl_name
 

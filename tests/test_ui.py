@@ -39,8 +39,8 @@ def test_ui_endpoints(tmp_path: Path) -> None:
         with urllib.request.urlopen(f"{base}/") as resp:
             assert resp.status == 200
             html = resp.read().decode("utf-8")
-            assert "customsmatch" in html
-            assert "Compare Invoice vs Packing List" in html
+            assert "CustomsMatch" in html
+            assert "Pre-filing reconciliation" in html
 
         # 2. Sample pair endpoint + downloads
         req = urllib.request.Request(f"{base}/api/sample", method="POST")
